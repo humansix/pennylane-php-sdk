@@ -1,34 +1,66 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pennylane\Sdk;
 
-use Pennylane\Sdk\Api\CustomerInvoiceApi;
-use Pennylane\Sdk\Api\CustomersApi;
-use Pennylane\Sdk\Exception\PennylaneSDKException;
+use Pennylane\Sdk\Exception\PennylaneException;
+use Pennylane\Sdk\Http\Transport;
+use Pennylane\Sdk\Resource\CustomerInvoices;
+use Pennylane\Sdk\Resource\Customers;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\StreamFactoryInterface;
 
-class Pennylane
+/**
+ * Client of the Pennylane Company API v2 (pennylane.readme.io), with a
+ * company API token.
+ *
+ * The HTTP client is the caller's, any PSR-18 one: Symfony's Psr18Client
+ * is a client and both factories at once. A request is sent once, never
+ * retried here. Pennylane allows 25 requests every 5 seconds per token; a
+ * 429 is a PennylaneException whose retryAfter says how long to wait.
+ */
+final class Pennylane
 {
-    public const VERSION = '1.0.2';
+    public const VERSION = '2.0.0';
 
-    protected $client;
+    public const BASE_URI = 'https://app.pennylane.com/api/external/v2/';
 
-    protected $token;
+    private readonly Transport $transport;
 
-    public function __construct(string $token, $config = [])
-    {
-        if (empty($token)) {
-            throw new PennylaneSDKException('An $token key is required to connecto to Pennylane API');
-        }
-        $this->client = new Client($token);
+    public function __construct(
+        #[\SensitiveParameter]
+        string $token,
+        ClientInterface $http,
+        ?RequestFactoryInterface $requests = null,
+        ?StreamFactoryInterface $streams = null,
+        string $baseUri = self::BASE_URI,
+    ) {
+        $requests ??= $http instanceof RequestFactoryInterface ? $http : throw new \InvalidArgumentException('A PSR-17 request factory is required when the HTTP client is not one.');
+        $streams ??= $http instanceof StreamFactoryInterface ? $http : throw new \InvalidArgumentException('A PSR-17 stream factory is required when the HTTP client is not one.');
+        $this->transport = new Transport($token, $http, $requests, $streams, $baseUri, 'humansix-pennylane-php-sdk/'.self::VERSION);
     }
 
-    public function customerInvoice(): CustomerInvoiceApi
+    /**
+     * The token's user and company: a check that the token works.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws PennylaneException
+     */
+    public function me(): array
     {
-        return new CustomerInvoiceApi($this->client, $this->token);
+        return $this->transport->send('GET', 'me');
     }
 
-    public function customer(): CustomersApi
+    public function customers(): Customers
     {
-        return new CustomersApi($this->client, $this->token);
+        return new Customers($this->transport);
+    }
+
+    public function customerInvoices(): CustomerInvoices
+    {
+        return new CustomerInvoices($this->transport);
     }
 }
