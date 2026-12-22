@@ -18,7 +18,7 @@ final class TransportTest extends TestCase
 {
     public function testARefusalCarriesTheStatusAndTheCodeButNotTheMessage(): void
     {
-        $http = (new FakeHttpClient())->answer(422, ['error' => 'unprocessable_entity', 'message' => 'Jeanne Essai jeanne@example.test is invalid', 'details' => ['field' => 'emails']]);
+        $http = (new FakeHttpClient())->answer(422, ['error' => 'unprocessable_entity', 'message' => 'Jeanne Martin jeanne@example.test is invalid', 'details' => ['field' => 'emails']]);
 
         try {
             (new Pennylane('token-1', $http, $http->factory, $http->factory))->me();

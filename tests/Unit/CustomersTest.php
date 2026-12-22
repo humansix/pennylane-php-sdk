@@ -14,17 +14,17 @@ final class CustomersTest extends TestCase
 {
     public function testAPersonIsCreatedWithItsBillingAddressAndExternalReference(): void
     {
-        $http = (new FakeHttpClient())->answer(201, ['id' => 42, 'name' => 'Jeanne Essai', 'external_reference' => 'contact-1']);
+        $http = (new FakeHttpClient())->answer(201, ['id' => 42, 'name' => 'Jeanne Martin', 'external_reference' => 'contact-1']);
 
         $customer = (new Pennylane('token-1', $http, $http->factory, $http->factory))->customers()->createIndividual(
-            new NewIndividualCustomer('Jeanne', 'Essai', new Address('1 rue Inventée', '31000', 'Toulouse', 'FR'), ['jeanne@example.test'], 'contact-1'),
+            new NewIndividualCustomer('Jeanne', 'Martin', new Address('1 rue de la Paix', '75002', 'Paris', 'FR'), ['jeanne@example.test'], 'contact-1'),
         );
 
         self::assertSame('https://app.pennylane.com/api/external/v2/individual_customers', (string) $http->lastRequest()->getUri());
         self::assertSame([
             'first_name' => 'Jeanne',
-            'last_name' => 'Essai',
-            'billing_address' => ['address' => '1 rue Inventée', 'postal_code' => '31000', 'city' => 'Toulouse', 'country_alpha2' => 'FR'],
+            'last_name' => 'Martin',
+            'billing_address' => ['address' => '1 rue de la Paix', 'postal_code' => '75002', 'city' => 'Paris', 'country_alpha2' => 'FR'],
             'emails' => ['jeanne@example.test'],
             'external_reference' => 'contact-1',
         ], $http->lastBody());
@@ -34,10 +34,10 @@ final class CustomersTest extends TestCase
 
     public function testACompanyIsCreatedOnItsOwnEndpoint(): void
     {
-        $http = (new FakeHttpClient())->answer(201, ['id' => 43, 'name' => 'Atelier Essai', 'external_reference' => 'contact-2']);
+        $http = (new FakeHttpClient())->answer(201, ['id' => 43, 'name' => 'Atelier Martin', 'external_reference' => 'contact-2']);
 
         (new Pennylane('token-1', $http, $http->factory, $http->factory))->customers()->createCompany(
-            new NewCompanyCustomer('Atelier Essai', new Address('1 rue Inventée', '31000', 'Toulouse', 'FR'), externalReference: 'contact-2'),
+            new NewCompanyCustomer('Atelier Martin', new Address('1 rue de la Paix', '75002', 'Paris', 'FR'), externalReference: 'contact-2'),
         );
 
         self::assertSame('/api/external/v2/company_customers', $http->lastRequest()->getUri()->getPath());
@@ -48,7 +48,7 @@ final class CustomersTest extends TestCase
     {
         $http = (new FakeHttpClient())->answer(200, ['has_more' => false, 'next_cursor' => null, 'items' => [
             ['id' => 1, 'name' => 'Autre', 'customer_type' => 'individual', 'external_reference' => 'contact-10'],
-            ['id' => 2, 'name' => 'Jeanne Essai', 'customer_type' => 'individual', 'external_reference' => 'contact-1'],
+            ['id' => 2, 'name' => 'Jeanne Martin', 'customer_type' => 'individual', 'external_reference' => 'contact-1'],
         ]]);
         $customers = (new Pennylane('token-1', $http, $http->factory, $http->factory))->customers();
 
@@ -60,6 +60,6 @@ final class CustomersTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        new Address('1 rue Inventée', '31000', 'Toulouse', 'France');
+        new Address('1 rue de la Paix', '75002', 'Paris', 'France');
     }
 }
