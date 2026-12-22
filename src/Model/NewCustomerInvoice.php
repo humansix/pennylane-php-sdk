@@ -11,6 +11,9 @@ namespace Pennylane\Sdk\Model;
  *
  * The external reference is the caller's key against duplicates:
  * Pennylane keeps it unique, and a list can be filtered on it.
+ *
+ * The sale type is printed on the invoice: `goods`, `services` or
+ * `goods_and_services`; without it Pennylane takes its template's.
  */
 final class NewCustomerInvoice
 {
@@ -28,7 +31,12 @@ final class NewCustomerInvoice
         public readonly ?string $subject = null,
         public readonly ?string $specialMention = null,
         public readonly ?string $label = null,
+        public readonly ?string $saleType = null,
     ) {
+        if (!\in_array($saleType, [null, 'goods', 'services', 'goods_and_services'], true)) {
+            throw new \InvalidArgumentException('The sale type of a customer invoice is goods, services or goods_and_services.');
+        }
+
         if ([] === $lines) {
             throw new \InvalidArgumentException('A customer invoice needs at least one line.');
         }
@@ -53,6 +61,7 @@ final class NewCustomerInvoice
             'pdf_invoice_subject' => $this->subject,
             'special_mention' => $this->specialMention,
             'label' => $this->label,
+            'sale_type' => $this->saleType,
             'external_reference' => $this->externalReference,
             'invoice_lines' => array_map(static fn (InvoiceLine $line): array => $line->toArray(), $this->lines),
         ], static fn (mixed $value): bool => null !== $value);

@@ -20,10 +20,11 @@ final class CustomerInvoicesTest extends TestCase
             42,
             new \DateTimeImmutable('2026-12-22'),
             new \DateTimeImmutable('2027-01-21'),
-            [new InvoiceLine('Consulting', 1, '1250.00', 'FR_200', 'piece', 'Two days on site')],
+            [new InvoiceLine('Consulting', 1, '1250.00', 'FR_200', 'piece', 'Two days on site', substance: InvoiceLine::SERVICES)],
             'SALE-12',
             language: 'fr_FR',
             specialMention: 'Mention légale',
+            saleType: 'services',
         ));
 
         $request = $http->lastRequest();
@@ -39,8 +40,9 @@ final class CustomerInvoicesTest extends TestCase
             'currency' => 'EUR',
             'language' => 'fr_FR',
             'special_mention' => 'Mention légale',
+            'sale_type' => 'services',
             'external_reference' => 'SALE-12',
-            'invoice_lines' => [['label' => 'Consulting', 'quantity' => 1, 'raw_currency_unit_price' => '1250.00', 'vat_rate' => 'FR_200', 'unit' => 'piece', 'description' => 'Two days on site']],
+            'invoice_lines' => [['label' => 'Consulting', 'quantity' => 1, 'raw_currency_unit_price' => '1250.00', 'vat_rate' => 'FR_200', 'unit' => 'piece', 'description' => 'Two days on site', 'substance' => 'services']],
         ], $http->lastBody());
 
         self::assertSame(7, $invoice->id);
@@ -48,6 +50,12 @@ final class CustomerInvoicesTest extends TestCase
         self::assertSame('SALE-12', $invoice->externalReference);
         self::assertSame('1500.00', $invoice->currencyAmount);
         self::assertSame(42, $invoice->customerId);
+    }
+
+    public function testTheSubstanceOfALineIsGoodsOrServices(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new InvoiceLine('Consulting', 1, '10.00', 'FR_200', substance: 'art');
     }
 
     public function testAnInvoiceIsFoundByItsExactExternalReference(): void

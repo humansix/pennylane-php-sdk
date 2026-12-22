@@ -8,9 +8,15 @@ namespace Pennylane\Sdk\Model;
  * A line of a customer invoice given in full, without a product of the
  * catalogue. The unit price is before tax, as a decimal string (up to six
  * decimals): Pennylane takes amounts as strings.
+ *
+ * The substance (InvoiceLine::GOODS or InvoiceLine::SERVICES) puts the line
+ * on the company's account for it; without it Pennylane takes its default.
  */
 final class InvoiceLine
 {
+    public const GOODS = 'goods';
+    public const SERVICES = 'services';
+
     public function __construct(
         public readonly string $label,
         public readonly int|float $quantity,
@@ -19,6 +25,7 @@ final class InvoiceLine
         public readonly string $unit = 'piece',
         public readonly ?string $description = null,
         public readonly ?int $ledgerAccountId = null,
+        public readonly ?string $substance = null,
     ) {
         if ('' === trim($label)) {
             throw new \InvalidArgumentException('An invoice line needs a label.');
@@ -35,6 +42,10 @@ final class InvoiceLine
         if ('' === trim($vatRate)) {
             throw new \InvalidArgumentException('An invoice line needs its VAT rate code (FR_200, exempt…).');
         }
+
+        if (!\in_array($substance, [null, self::GOODS, self::SERVICES], true)) {
+            throw new \InvalidArgumentException('The substance of an invoice line is goods or services.');
+        }
     }
 
     /**
@@ -50,6 +61,7 @@ final class InvoiceLine
             'unit' => $this->unit,
             'description' => $this->description,
             'ledger_account_id' => $this->ledgerAccountId,
+            'substance' => $this->substance,
         ], static fn (mixed $value): bool => null !== $value);
     }
 }

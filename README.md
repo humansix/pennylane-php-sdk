@@ -55,6 +55,8 @@ $invoice = $pennylane->customerInvoices()->findByExternalReference('SALE-12')
 
 Amounts are decimal strings (`"1250.00"`), unit prices before tax. The VAT rate is one of Pennylane's codes (`FR_200`, `FR_55`, `exempt`…), given in the reference of the endpoint.
 
+For goods, give `substance: InvoiceLine::GOODS` to each line and `saleType: 'goods'` to the invoice: otherwise Pennylane may take the sale for services.
+
 ### Errors
 
 A refusal throws `Pennylane\Sdk\Exception\PennylaneException`. It carries:
