@@ -6,9 +6,8 @@ namespace Pennylane\Sdk\Model;
 
 /**
  * A customer invoice to create as a draft (`POST /customer_invoices` with
- * `draft: true`). Finalizing it, which numbers it and makes it final, is
- * left to a person in Pennylane: without `draft: true` Pennylane would
- * create a finalized invoice.
+ * `draft: true`): without it Pennylane would create a finalized invoice.
+ * CustomerInvoices::finalize() makes the draft final.
  *
  * The external reference is the caller's key against duplicates:
  * Pennylane keeps it unique, and a list can be filtered on it.

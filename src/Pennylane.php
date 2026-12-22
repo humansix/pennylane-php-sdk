@@ -23,7 +23,7 @@ use Psr\Http\Message\StreamFactoryInterface;
  */
 final class Pennylane
 {
-    public const VERSION = '2.0.0';
+    public const VERSION = '2.1.0';
 
     public const BASE_URI = 'https://app.pennylane.com/api/external/v2/';
 

@@ -70,6 +70,17 @@ final class CustomerInvoicesTest extends TestCase
         self::assertNull((new Pennylane('token-1', $http, $http->factory, $http->factory))->customerInvoices()->findByExternalReference('SALE-12'));
     }
 
+    public function testADraftIsFinalized(): void
+    {
+        $http = (new FakeHttpClient())->answer(200, self::invoice(7, 'SALE-12', false));
+
+        $invoice = (new Pennylane('token-1', $http, $http->factory, $http->factory))->customerInvoices()->finalize(7);
+
+        self::assertSame(['PUT', '/api/external/v2/customer_invoices/7/finalize', ''], [$http->lastRequest()->getMethod(), $http->lastRequest()->getUri()->getPath(), (string) $http->lastRequest()->getBody()]);
+        self::assertFalse($invoice->draft);
+        self::assertSame('F2026-7', $invoice->invoiceNumber);
+    }
+
     public function testAPageCarriesItsCursor(): void
     {
         $http = (new FakeHttpClient())->answer(200, ['has_more' => true, 'next_cursor' => 'abc', 'items' => [self::invoice(5, 'SALE-1', false)]]);

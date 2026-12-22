@@ -16,8 +16,8 @@ use Pennylane\Sdk\Page;
  * The customer invoices and credit notes of the company
  * (scopes `customer_invoices:readonly`, `customer_invoices:all`).
  *
- * Invoices are created as drafts only: finalizing one is a person's act in
- * Pennylane.
+ * Invoices are created as drafts only; finalize() turns a draft into an
+ * invoice for good.
  */
 final class CustomerInvoices
 {
@@ -75,5 +75,17 @@ final class CustomerInvoices
     public function createDraft(NewCustomerInvoice $invoice): CustomerInvoice
     {
         return CustomerInvoice::fromArray($this->transport->send('POST', 'customer_invoices', [], $invoice->toArray()));
+    }
+
+    /**
+     * Turns a draft into a finalized invoice: Pennylane numbers it, and it
+     * can no longer be edited. Not to be undone. When the outcome is
+     * unknown, get() says whether the invoice is still a draft.
+     *
+     * @throws PennylaneException
+     */
+    public function finalize(int $id): CustomerInvoice
+    {
+        return CustomerInvoice::fromArray($this->transport->send('PUT', 'customer_invoices/'.$id.'/finalize'));
     }
 }

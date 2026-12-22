@@ -6,9 +6,9 @@ Version 2 replaces version 1, written for the API v1 that Pennylane retired at t
 
 - the token check (`GET /me`);
 - the customers: list, filter, get, and create a person or a company;
-- the customer invoices: list, filter, get, and create a draft.
+- the customer invoices: list, filter, get, create a draft, and finalize a draft.
 
-Invoices are created as drafts only. Finalizing a draft, which numbers it, is left to a person in Pennylane.
+Invoices are created as drafts only. `finalize()` numbers a draft and makes it final: it can no longer be edited.
 
 ## Requirements
 
